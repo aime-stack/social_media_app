@@ -6,62 +6,97 @@ type HomeFeedCardProps = {
 
 const HomeFeedCard = ({ post }: HomeFeedCardProps) => {
   return (
-    <article className="w-full bg-dark-2 border border-dark-4 rounded-3xl p-5 flex flex-col gap-4 shadow-sm">
-      <header className="flex items-center gap-3">
-        <img
-          src={post.avatarUrl || "/assets/icons/profile-placeholder.svg"}
-          alt={post.author}
-          className="w-12 h-12 rounded-full object-cover"
-        />
-        <div className="flex flex-col">
-          <p className="body-bold text-light-1">{post.author}</p>
-          <div className="flex items-center gap-2 text-light-4 text-sm">
-            <span>@{post.username}</span>•<span>{post.time}</span>
-            {post.location && (
-              <>
-                •<span>{post.location}</span>
-              </>
-            )}
+    <article className="w-full rounded-card-lg bg-white border border-slate-200/60 overflow-hidden glass-shadow transition-all hover:shadow-lg hover:-translate-y-0.5 focus-soft">
+      <header className="flex items-center justify-between gap-2 sm:gap-3 p-4 sm:p-5 pb-3 sm:pb-4">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
+          <img
+            src={post.avatarUrl || "/assets/icons/profile-placeholder.svg"}
+            alt={post.author}
+            className="h-10 w-10 sm:h-11 sm:w-11 rounded-full object-cover border-2 border-slate-100 flex-shrink-0"
+          />
+          <div className="min-w-0 flex-1">
+            <p className="body-bold text-slate-900 truncate">{post.author}</p>
+            <p className="text-xs sm:text-sm text-slate-500 flex items-center gap-1.5 truncate">
+              <span>@{post.username}</span>
+              <span>·</span>
+              <span>{post.time}</span>
+              {post.location && (
+                <>
+                  <span>·</span>
+                  <span>{post.location}</span>
+                </>
+              )}
+            </p>
           </div>
         </div>
+        <button
+          type="button"
+          className="rounded-full border border-slate-300 px-3 sm:px-4 py-1 sm:py-1.5 text-xs font-semibold uppercase tracking-[0.15em] text-slate-700 hover:bg-slate-50 hover:border-slate-400 transition-colors focus-soft flex-shrink-0"
+        >
+          Follow
+        </button>
       </header>
 
-      <p className="small-regular text-light-2 whitespace-pre-wrap">{post.text}</p>
-
       {post.imageUrl && (
-        <div className="rounded-2xl overflow-hidden border border-dark-4">
+        <div className="relative w-full overflow-hidden">
           <img
             src={post.imageUrl}
             alt={post.text}
-            className="w-full object-cover max-h-[460px]"
+            className="w-full h-auto max-h-[500px] object-cover"
             loading="lazy"
           />
+
+          {/* Playful overlay controls */}
+          <div className="absolute inset-x-0 bottom-0 flex items-center justify-between rounded-t-3xl bg-gradient-to-t from-black/60 via-black/40 to-transparent px-5 py-4 backdrop-blur-sm">
+            <div className="flex items-center gap-5 text-sm text-white">
+              <button className="flex items-center gap-2 hover:opacity-80 transition-opacity focus-soft rounded-lg px-2 py-1">
+                <img
+                  src="/assets/icons/like.svg"
+                  alt="likes"
+                  className="h-5 w-5 invert"
+                />
+                <span className="font-medium">{post.likes.toLocaleString()}</span>
+              </button>
+              <button className="flex items-center gap-2 hover:opacity-80 transition-opacity focus-soft rounded-lg px-2 py-1">
+                <img
+                  src="/assets/icons/chat.svg"
+                  alt="comments"
+                  className="h-5 w-5 invert"
+                />
+                <span className="font-medium">{post.comments}</span>
+              </button>
+              <button className="flex items-center gap-2 hover:opacity-80 transition-opacity focus-soft rounded-lg px-2 py-1">
+                <img
+                  src="/assets/icons/save.svg"
+                  alt="saves"
+                  className="h-5 w-5 invert"
+                />
+                <span className="font-medium">{Math.max(12, Math.round(post.likes / 4))}</span>
+              </button>
+            </div>
+            <button className="rounded-full bg-white/95 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.15em] text-slate-900 hover:bg-white transition-colors focus-soft shadow-sm">
+              Share
+            </button>
+          </div>
         </div>
       )}
 
-      {post.tags && post.tags.length > 0 && (
-        <ul className="flex gap-2 flex-wrap text-primary-400 text-xs font-semibold uppercase tracking-wide">
-          {post.tags.map((tag) => (
-            <li
-              key={`${post.id}-${tag}`}
-              className="px-3 py-1 rounded-full bg-primary-500/10 text-primary-200"
-            >
-              #{tag}
-            </li>
-          ))}
-        </ul>
-      )}
+      <div className="p-4 sm:p-5 pt-3 sm:pt-4">
+        <p className="text-sm sm:text-base text-slate-800 whitespace-pre-wrap leading-relaxed">{post.text}</p>
 
-      <footer className="flex items-center justify-between text-light-4 text-sm">
-        <div className="flex items-center gap-2">
-          <img src="/assets/icons/like.svg" alt="likes" className="w-4 h-4" />
-          <span>{post.likes.toLocaleString()} likes</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <img src="/assets/icons/chat.svg" alt="comments" className="w-4 h-4" />
-          <span>{post.comments} comments</span>
-        </div>
-      </footer>
+        {post.tags && post.tags.length > 0 && (
+          <ul className="mt-4 flex flex-wrap gap-2">
+            {post.tags.map((tag) => (
+              <li
+                key={`${post.id}-${tag}`}
+                className="rounded-full bg-gradient-to-r from-purple-100 to-pink-100 px-3 py-1 text-xs font-semibold uppercase tracking-[0.15em] text-purple-700 border border-purple-200/50"
+              >
+                #{tag}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </article>
   );
 };

@@ -11,11 +11,11 @@ const RootLayout = () => {
   const showRightSidebar = location.pathname === "/";
 
   return (
-    <div className="w-full md:flex">
+    <div className="w-full md:flex h-screen overflow-hidden">
       <Topbar />
       <LeftSidebar />
 
-      <section className="flex flex-1 h-full">
+      <section className="flex flex-1 h-full min-w-0 overflow-hidden">
         <Outlet />
       </section>
 

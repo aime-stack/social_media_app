@@ -58,8 +58,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
 
       return false;
-    } catch (error) {
-      console.error(error);
+    } catch (error: any) {
+      console.error("checkAuthUser error:", error);
+      
+      // Don't show error toast for expected "not logged in" scenarios
+      // Only log unexpected errors
+      if (error?.code !== 401 && error?.response?.code !== 401) {
+        console.error("Unexpected auth error:", error);
+      }
+      
+      setIsAuthenticated(false);
+      setUser(INITIAL_USER);
       return false;
     } finally {
       setIsLoading(false);

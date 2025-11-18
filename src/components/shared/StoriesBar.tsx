@@ -39,41 +39,45 @@ const StoriesBar = () => {
         name: "Design Squad",
         avatarUrl: "/assets/icons/profile-placeholder.svg",
       },
+      {
+        id: "5",
+        name: "Wellness",
+        avatarUrl: "/assets/icons/profile-placeholder.svg",
+      },
     ],
     [user?.imageUrl]
   );
 
   return (
-    <div className="w-full overflow-x-auto custom-scrollbar pb-2">
-      <ul className="flex items-stretch gap-3 min-w-max">
+    <div className="stories-row custom-scrollbar overflow-x-auto pb-3 px-2 sm:px-4 -mx-2 sm:-mx-4 w-full">
+      <ul className="flex min-w-max gap-2 sm:gap-3 pr-4 w-full">
         {stories.map((story) => (
-          <li
-            key={story.id}
-            className="flex flex-col items-center gap-2 bg-dark-2 border border-dark-4 rounded-2xl px-3 py-3 min-w-[88px]"
-          >
-            <div className="relative">
-              <div className="w-14 h-14 rounded-full bg-gradient-to-tr from-primary-500 to-orange-500 p-[2px]">
-                <div className="w-full h-full rounded-full bg-dark-1 flex-center overflow-hidden">
-                  {story.avatarUrl ? (
-                    <img
-                      src={story.avatarUrl}
-                      alt={story.name}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <span className="small-semibold text-light-2">
-                      {story.name.charAt(0).toUpperCase()}
-                    </span>
-                  )}
-                </div>
-              </div>
+          <li key={story.id} className="flex flex-col items-center gap-2.5 flex-shrink-0">
+            <button
+              type="button"
+              className="relative rounded-full story-gradient-halo p-[2.5px] transition-all hover:scale-105 active:scale-95 focus-soft"
+              aria-label={story.isMe ? "Add to your story" : `View ${story.name}'s story`}
+            >
+              <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white overflow-hidden border-2 border-white">
+                {story.avatarUrl ? (
+                  <img
+                    src={story.avatarUrl}
+                    alt={story.name}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <span className="text-lg font-semibold text-slate-600 bg-slate-100 w-full h-full flex items-center justify-center">
+                    {story.name.charAt(0).toUpperCase()}
+                  </span>
+                )}
+              </span>
               {story.isMe && (
-                <div className="absolute bottom-0 right-0 w-5 h-5 rounded-full bg-primary-500 flex-center border-2 border-dark-2">
-                  <span className="text-xs font-bold leading-none">+</span>
-                </div>
+                <span className="absolute bottom-0 right-0 flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-blue-500 text-base leading-none text-white font-bold shadow-sm">
+                  +
+                </span>
               )}
-            </div>
-            <p className="tiny-medium text-light-2 max-w-[72px] text-center truncate">
+            </button>
+            <p className="max-w-[70px] text-center text-xs font-medium text-slate-700 truncate w-full px-1">
               {story.isMe && user?.name ? "Your Story" : story.name}
             </p>
           </li>

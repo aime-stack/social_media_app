@@ -56,7 +56,10 @@ const SigninForm = () => {
       }
     } catch (error: any) {
       console.error("Signin error:", error);
-      const errorMessage = error?.message || "Invalid email or password.";
+      
+      // Error message is already user-friendly from signInAccount
+      const errorMessage = error?.message || "Invalid email or password. Please try again.";
+      
       toast({ 
         title: "Login failed", 
         description: errorMessage,

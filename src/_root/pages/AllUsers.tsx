@@ -14,9 +14,12 @@ const AllUsers = () => {
   }
 
   return (
-    <div className="common-container">
+    <div className="common-container bg-pastel-light">
       <div className="user-container">
-        <h2 className="h3-bold md:h2-bold text-left w-full">All Users</h2>
+        <div className="w-full mb-6">
+          <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-2">All Users</h2>
+          <p className="text-slate-600 text-sm">Discover and connect with creators</p>
+        </div>
         {isLoading && !creators ? (
           <Loader />
         ) : (

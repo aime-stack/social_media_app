@@ -19,7 +19,7 @@ const SearchResults = ({ isSearchFetching, searchedPosts }: SearchResultProps) =
     return <GridPostList posts={searchedPosts.documents} />;
   } else {
     return (
-      <p className="text-light-4 mt-10 text-center w-full">No results found</p>
+      <p className="text-slate-500 mt-10 text-center w-full">No results found</p>
     );
   }
 };
@@ -61,39 +61,43 @@ const Explore = () => {
     posts.pages.every((item) => item.documents.length === 0);
 
   return (
-    <div className="explore-container">
+    <div className="explore-container bg-pastel-light">
       <div className="explore-inner_container">
-        <h2 className="h3-bold md:h2-bold w-full">Search Posts</h2>
-        <div className="flex gap-1 px-4 w-full rounded-lg bg-dark-4">
-          <img
-            src="/assets/icons/search.svg"
-            width={24}
-            height={24}
-            alt="search"
-          />
-          <Input
-            type="text"
-            placeholder="Search"
-            className="explore-search"
-            value={searchValue}
-            onChange={(e) => {
-              const { value } = e.target;
-              setSearchValue(value);
-            }}
-          />
+        <div className="w-full max-w-5xl">
+          <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-6">Explore</h2>
+          <div className="flex gap-2 px-4 w-full rounded-xl bg-white border border-slate-200 shadow-sm mb-8">
+            <img
+              src="/assets/icons/search.svg"
+              width={20}
+              height={20}
+              alt="search"
+              className="opacity-60"
+            />
+            <Input
+              type="text"
+              placeholder="Search for posts, people, tags..."
+              className="explore-search border-0 bg-transparent focus-visible:ring-0 text-slate-700 placeholder:text-slate-400"
+              value={searchValue}
+              onChange={(e) => {
+                const { value } = e.target;
+                setSearchValue(value);
+              }}
+            />
+          </div>
         </div>
       </div>
 
-      <div className="flex-between w-full max-w-5xl mt-16 mb-7">
-        <h3 className="body-bold md:h3-bold">Popular Today</h3>
+      <div className="flex-between w-full max-w-5xl mt-4 mb-7">
+        <h3 className="text-xl font-bold text-slate-900">Popular Today</h3>
 
-        <div className="flex-center gap-3 bg-dark-3 rounded-xl px-4 py-2 cursor-pointer">
-          <p className="small-medium md:base-medium text-light-2">All</p>
+        <div className="flex-center gap-2 bg-white border border-slate-200 rounded-xl px-4 py-2 cursor-pointer hover:bg-slate-50 transition-colors">
+          <p className="text-sm font-medium text-slate-700">All</p>
           <img
             src="/assets/icons/filter.svg"
-            width={20}
-            height={20}
+            width={18}
+            height={18}
             alt="filter"
+            className="opacity-60"
           />
         </div>
       </div>
@@ -105,7 +109,7 @@ const Explore = () => {
             searchedPosts={searchedPosts}
           />
         ) : shouldShowPosts ? (
-          <p className="text-light-4 mt-10 text-center w-full">End of posts</p>
+          <p className="text-slate-500 mt-10 text-center w-full">End of posts</p>
         ) : (
           posts.pages.map((item, index) => (
             <GridPostList key={`page-${index}`} posts={item.documents} />

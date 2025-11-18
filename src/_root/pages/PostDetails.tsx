@@ -33,12 +33,12 @@ const PostDetails = () => {
   };
 
   return (
-    <div className="post_details-container">
-      <div className="hidden md:flex max-w-5xl w-full">
+    <div className="post_details-container bg-pastel-light">
+      <div className="hidden md:flex max-w-5xl w-full mb-4">
         <Button
           onClick={() => navigate(-1)}
           variant="ghost"
-          className="shad-button_ghost">
+          className="text-slate-700 hover:bg-slate-100 rounded-lg">
           <img
             src={"/assets/icons/back.svg"}
             alt="back"
@@ -81,10 +81,10 @@ const PostDetails = () => {
                   className="w-8 h-8 lg:w-12 lg:h-12 rounded-full"
                 />
                 <div className="flex gap-1 flex-col">
-                  <p className="base-medium lg:body-bold text-light-1">
+                  <p className="base-medium lg:body-bold text-slate-900">
                     {post?.creator.name}
                   </p>
-                  <div className="flex-center gap-2 text-light-3">
+                  <div className="flex-center gap-2 text-slate-500">
                     <p className="subtle-semibold lg:small-regular ">
                       {multiFormatDateString(post?.$createdAt)}
                     </p>
@@ -124,15 +124,15 @@ const PostDetails = () => {
               </div>
             </div>
 
-            <hr className="border w-full border-dark-4/80" />
+            <hr className="border w-full border-slate-200" />
 
             <div className="flex flex-col flex-1 w-full small-medium lg:base-regular">
-              <p>{post?.caption}</p>
+              <p className="text-slate-800">{post?.caption}</p>
               <ul className="flex gap-1 mt-2">
                 {post?.tags.map((tag: string, index: string) => (
                   <li
                     key={`${tag}${index}`}
-                    className="text-light-3 small-regular">
+                    className="text-slate-600 small-regular">
                     #{tag}
                   </li>
                 ))}
@@ -149,9 +149,9 @@ const PostDetails = () => {
       )}
 
       <div className="w-full max-w-5xl">
-        <hr className="border w-full border-dark-4/80" />
+        <hr className="border w-full border-slate-200" />
 
-        <h3 className="body-bold md:h3-bold w-full my-10">
+        <h3 className="text-xl font-bold text-slate-900 w-full my-10">
           More Related Posts
         </h3>
         {isUserPostLoading || !relatedPosts ? (

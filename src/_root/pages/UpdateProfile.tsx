@@ -90,23 +90,23 @@ const UpdateProfile = () => {
   };
 
   return (
-    <div className="flex flex-1">
+    <div className="flex flex-1 bg-pastel-light">
       <div className="common-container">
-        <div className="flex-start gap-3 justify-start w-full max-w-5xl">
-          <img
-            src="/assets/icons/edit.svg"
-            width={36}
-            height={36}
-            alt="edit"
-            className="invert-white"
-          />
-          <h2 className="h3-bold md:h2-bold text-left w-full">Edit Profile</h2>
-        </div>
+        <div className="max-w-2xl w-full">
+          <div className="mb-6">
+            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-2">
+              Edit Profile
+            </h2>
+            <p className="text-slate-600 text-sm">
+              Update your profile information and settings
+            </p>
+          </div>
 
-        <Form {...form}>
-          <form
-            onSubmit={form.handleSubmit(handleUpdate)}
-            className="flex flex-col gap-7 w-full mt-4 max-w-5xl">
+          <div className="rounded-card-lg bg-white border border-slate-200/60 glass-shadow p-6 sm:p-8">
+            <Form {...form}>
+              <form
+                onSubmit={form.handleSubmit(handleUpdate)}
+                className="flex flex-col gap-6 w-full">
             <FormField
               control={form.control}
               name="file"
@@ -192,23 +192,26 @@ const UpdateProfile = () => {
               )}
             />
 
-            <div className="flex gap-4 items-center justify-end">
-              <Button
-                type="button"
-                className="shad-button_dark_4"
-                onClick={() => navigate(-1)}>
-                Cancel
-              </Button>
-              <Button
-                type="submit"
-                className="shad-button_primary whitespace-nowrap"
-                disabled={isLoadingUpdate}>
-                {isLoadingUpdate && <Loader />}
-                Update Profile
-              </Button>
-            </div>
-          </form>
-        </Form>
+                <div className="flex gap-3 items-center justify-end pt-4 border-t border-slate-200">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="rounded-full px-6 py-2.5 border-slate-300 text-slate-700 hover:bg-slate-50"
+                    onClick={() => navigate(-1)}>
+                    Cancel
+                  </Button>
+                  <Button
+                    type="submit"
+                    className="rounded-full bg-gradient-to-r from-blue-500 to-purple-500 text-white px-6 py-2.5 hover:shadow-lg hover:scale-105 transition-all disabled:opacity-50"
+                    disabled={isLoadingUpdate}>
+                    {isLoadingUpdate && <Loader />}
+                    Update Profile
+                  </Button>
+                </div>
+              </form>
+            </Form>
+          </div>
+        </div>
       </div>
     </div>
   );

@@ -12,6 +12,11 @@
   body {
     @apply bg-dark-1 text-white min-h-screen font-inter;
   }
+  
+  /* Light mode override for home page */
+  .home-container {
+    background: #eef2f6;
+  }
 }
 
 @layer utilities {
@@ -72,6 +77,83 @@
     @apply text-[10px] font-medium leading-[140%];
   }
 
+  /* NEW DESIGN SYSTEM UTILITIES */
+  /* Rounded corners ≥32px */
+  .rounded-card {
+    @apply rounded-[32px];
+  }
+
+  .rounded-card-lg {
+    @apply rounded-[40px];
+  }
+
+  /* Soft gradients */
+  .gradient-soft {
+    @apply bg-gradient-to-br from-[#eef2f6] via-[#f5f8fb] to-[#e8edf2];
+  }
+
+  .gradient-pastel {
+    @apply bg-gradient-to-br from-[#fef3f2] via-[#fef7ed] to-[#f0f9ff];
+  }
+
+  .gradient-pastel-blue {
+    @apply bg-gradient-to-br from-[#e0f2fe] via-[#f0f9ff] to-[#e8f4f8];
+  }
+
+  .gradient-pastel-purple {
+    @apply bg-gradient-to-br from-[#f3e8ff] via-[#faf5ff] to-[#f5f3ff];
+  }
+
+  /* Glassmorphism shadows */
+  .glass-shadow {
+    @apply shadow-[0_8px_32px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)];
+  }
+
+  .glass-shadow-elevated {
+    @apply shadow-[0_20px_60px_rgba(0,0,0,0.12),0_8px_24px_rgba(0,0,0,0.08)];
+  }
+
+  /* Neumorphic shadows */
+  .neumorphic {
+    @apply shadow-[8px_8px_16px_rgba(0,0,0,0.1),-8px_-8px_16px_rgba(255,255,255,0.8)];
+  }
+
+  .neumorphic-inset {
+    @apply shadow-[inset_4px_4px_8px_rgba(0,0,0,0.1),inset_-4px_-4px_8px_rgba(255,255,255,0.8)];
+  }
+
+  /* Uppercase tracking for labels */
+  .label-uppercase {
+    @apply uppercase tracking-[0.15em] font-semibold;
+  }
+
+  .label-uppercase-wide {
+    @apply uppercase tracking-[0.3em] font-semibold;
+  }
+
+  /* Pastel backgrounds */
+  .bg-pastel-light {
+    @apply bg-[#eef2f6];
+  }
+
+  .bg-pastel-warm {
+    @apply bg-[#fef7ed];
+  }
+
+  .bg-pastel-cool {
+    @apply bg-[#f0f9ff];
+  }
+
+  /* Story gradient halo */
+  .story-gradient-halo {
+    @apply bg-gradient-to-tr from-[#F3D8FF] via-[#FFEBE0] to-[#C9E7FF];
+  }
+
+  /* Focus states for accessibility */
+  .focus-soft {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40 focus-visible:ring-offset-2 focus-visible:ring-offset-white;
+  }
+
   /* UTILITIES */
   .invert-white {
     @apply invert brightness-0 transition;
@@ -109,7 +191,7 @@
   }
 
   .common-container {
-    @apply flex flex-col flex-1 items-center gap-10 overflow-scroll py-10 px-5 md:px-8 lg:p-14 custom-scrollbar;
+    @apply flex flex-col flex-1 items-center gap-6 sm:gap-8 overflow-scroll py-6 sm:py-8 px-4 sm:px-6 md:px-8 lg:p-10 custom-scrollbar;
   }
 
   /* All Users */
@@ -123,24 +205,37 @@
 
   /* Explore */
   .explore-container {
-    @apply flex flex-col flex-1 items-center overflow-scroll py-10 px-5 md:p-14 custom-scrollbar;
+    @apply flex flex-col flex-1 items-center overflow-scroll py-6 sm:py-8 px-4 sm:px-6 md:p-10 custom-scrollbar;
   }
 
   .explore-inner_container {
-    @apply max-w-5xl flex flex-col items-center w-full gap-6 md:gap-9;
+    @apply max-w-5xl flex flex-col items-center w-full gap-4 sm:gap-6;
   }
 
   .explore-search {
-    @apply h-12 bg-dark-4 border-none placeholder:text-light-4 focus-visible:ring-0 focus-visible:ring-offset-0 ring-offset-0 !important;
+    @apply h-12 border-none placeholder:text-slate-400 focus-visible:ring-0 focus-visible:ring-offset-0 ring-offset-0 !important;
   }
 
   /* Home */
   .home-container {
-    @apply flex flex-col flex-1 items-center gap-10 overflow-scroll py-10 px-5 md:px-8 lg:p-14 custom-scrollbar;
+    @apply flex flex-col flex-1 items-center gap-4 sm:gap-6 overflow-y-auto overflow-x-hidden py-3 sm:py-4 md:py-6 px-2 sm:px-4 md:px-6 lg:p-8 custom-scrollbar;
+    background: #eef2f6;
+    width: 100%;
+    max-width: 100%;
+    min-height: 0;
+    padding-bottom: 80px; /* Space for bottom bar on mobile */
+  }
+
+  @media (min-width: 768px) {
+    .home-container {
+      padding-bottom: 0;
+    }
   }
 
   .home-posts {
-    @apply max-w-screen-sm flex flex-col items-center w-full gap-6 md:gap-9;
+    @apply max-w-screen-sm flex flex-col items-center w-full gap-4 sm:gap-5 md:gap-6;
+    padding: 0;
+    width: 100%;
   }
 
   .home-creators {
@@ -149,19 +244,19 @@
 
   /* Post Details */
   .post_details-container {
-    @apply flex flex-col flex-1 gap-10 overflow-scroll py-10 px-5 md:p-14 custom-scrollbar items-center;
+    @apply flex flex-col flex-1 gap-6 sm:gap-8 overflow-scroll py-6 sm:py-8 px-4 sm:px-6 md:p-10 custom-scrollbar items-center;
   }
 
   .post_details-card {
-    @apply bg-dark-2 w-full max-w-5xl rounded-[30px] flex-col flex xl:flex-row border border-dark-4 xl:rounded-l-[24px];
+    @apply bg-white w-full max-w-5xl rounded-card-lg flex-col flex xl:flex-row border border-slate-200/60 glass-shadow xl:rounded-l-[40px];
   }
 
   .post_details-img {
-    @apply h-80 lg:h-[480px] xl:w-[48%] rounded-t-[30px] xl:rounded-l-[24px] xl:rounded-tr-none object-cover p-5 bg-dark-1;
+    @apply h-80 lg:h-[480px] xl:w-[48%] rounded-t-[40px] xl:rounded-l-[40px] xl:rounded-tr-none object-cover p-5 bg-slate-50;
   }
 
   .post_details-info {
-    @apply bg-dark-2 flex flex-col gap-5 lg:gap-7 flex-1 items-start p-8 rounded-[30px];
+    @apply bg-white flex flex-col gap-5 lg:gap-7 flex-1 items-start p-6 sm:p-8 rounded-[40px];
   }
 
   .post_details-delete_btn {
@@ -170,7 +265,7 @@
 
   /* Profile */
   .profile-container {
-    @apply flex flex-col items-center flex-1 gap-10 overflow-scroll py-10 px-5 md:p-14 custom-scrollbar;
+    @apply flex flex-col items-center flex-1 gap-6 sm:gap-8 overflow-scroll py-6 sm:py-8 px-4 sm:px-6 md:p-10 custom-scrollbar bg-pastel-light;
   }
 
   .profile-inner_container {
@@ -178,17 +273,17 @@
   }
 
   .profile-tab {
-    @apply flex-center gap-3 py-4 w-48 bg-dark-2  transition flex-1 xl:flex-initial;
+    @apply flex-center gap-3 py-4 w-48 transition flex-1 xl:flex-initial font-medium;
   }
 
   /* Saved */
   .saved-container {
-    @apply flex flex-col flex-1 items-center gap-10 overflow-scroll py-10 px-5 md:p-14 custom-scrollbar;
+    @apply flex flex-col flex-1 items-center gap-6 sm:gap-8 overflow-scroll py-6 sm:py-8 px-4 sm:px-6 md:p-10 custom-scrollbar;
   }
 
   /* Bottom bar */
   .bottom-bar {
-    @apply z-50 flex-between w-full sticky bottom-0 rounded-t-[20px] bg-dark-2 px-5 py-4 md:hidden;
+    @apply z-50 flex-between w-full sticky bottom-0 bg-white border-t border-slate-200 px-2 py-2 md:hidden shadow-[0_-2px_10px_rgba(0,0,0,0.05)];
   }
 
   /* File uploader */
@@ -219,11 +314,12 @@
 
   /* Left sidebar */
   .leftsidebar {
-    @apply hidden md:flex px-6 py-10 flex-col justify-between min-w-[270px] bg-dark-2 overflow-y-auto custom-scrollbar;
+    @apply hidden md:flex px-4 sm:px-6 py-6 sm:py-10 flex-col justify-between min-w-[240px] md:min-w-[270px] overflow-y-auto custom-scrollbar;
+    background: linear-gradient(180deg, #6366f1 0%, #8b5cf6 50%, #a855f7 100%);
   }
 
   .leftsidebar-link {
-    @apply rounded-lg base-medium hover:bg-primary-500 transition cursor-pointer;
+    @apply rounded-lg base-medium transition cursor-pointer;
   }
 
   /* See More Dropdown */
@@ -261,7 +357,8 @@
 
   /* Right sidebar */
   .rightsidebar {
-    @apply hidden xl:flex flex-col px-6 py-10 min-w-[300px] bg-dark-2 overflow-scroll custom-scrollbar;
+    @apply hidden xl:flex flex-col px-4 sm:px-6 py-6 sm:py-10 min-w-[280px] xl:min-w-[300px] overflow-scroll custom-scrollbar;
+    background: #ffffff;
   }
 
   /* Post Card */
@@ -275,12 +372,12 @@
 
   /* Topbar */
   .topbar {
-    @apply sticky top-0 z-50 md:hidden bg-dark-2 w-full;
+    @apply sticky top-0 z-50 md:hidden bg-white border-b border-slate-200 w-full;
   }
 
   /* User card */
   .user-card {
-    @apply flex-center flex-col gap-4 border border-dark-4 rounded-[20px] px-5 py-8;
+    @apply flex-center flex-col gap-4 px-5 py-8 transition-all;
   }
 }
 

@@ -26,16 +26,10 @@ const Saved = () => {
     : [];
 
   return (
-    <div className="saved-container">
-      <div className="flex gap-2 w-full max-w-5xl">
-        <img
-          src="/assets/icons/save.svg"
-          width={36}
-          height={36}
-          alt="edit"
-          className="invert-white"
-        />
-        <h2 className="h3-bold md:h2-bold text-left w-full">Saved Posts</h2>
+    <div className="saved-container bg-pastel-light">
+      <div className="w-full max-w-5xl mb-6">
+        <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-2">Saved Posts</h2>
+        <p className="text-slate-600 text-sm">Your collection of saved content</p>
       </div>
 
       {isLoading ? (
@@ -49,7 +43,7 @@ const Saved = () => {
           {SAVED_CONTENT_DATA.map((item) => (
             <article
               key={item.id}
-              className="rounded-2xl border border-dark-4 bg-dark-2 overflow-hidden"
+              className="rounded-card-lg border border-slate-200/60 bg-white overflow-hidden glass-shadow hover:shadow-lg transition-all"
             >
               <img
                 src={item.preview}
@@ -57,8 +51,8 @@ const Saved = () => {
                 className="w-full h-48 object-cover"
               />
               <div className="p-4">
-                <p className="body-bold text-light-1">{item.title}</p>
-                <p className="text-light-4 text-sm">{item.author}</p>
+                <p className="body-bold text-slate-900">{item.title}</p>
+                <p className="text-slate-500 text-sm">{item.author}</p>
               </div>
             </article>
           ))}

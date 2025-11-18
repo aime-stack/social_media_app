@@ -14,17 +14,19 @@ const Bottombar = () => {
             key={`bottombar-${link.label}`}
             to={link.route}
             className={`${
-              isActive && "rounded-[10px] bg-primary-500 "
-            } flex-center flex-col gap-1 p-2 transition`}>
+              isActive 
+                ? "text-primary-500" 
+                : "text-slate-500"
+            } flex-center flex-col gap-1 p-2 transition-colors hover:text-primary-500`}>
             <img
               src={link.imgURL}
               alt={link.label}
-              width={16}
-              height={16}
-              className={`${isActive && "invert-white"}`}
+              width={20}
+              height={20}
+              className={`${isActive ? "opacity-100" : "opacity-60"}`}
             />
 
-            <p className="tiny-medium text-light-2">{link.label}</p>
+            <p className="text-[10px] font-medium leading-tight">{link.label}</p>
           </Link>
         );
       })}

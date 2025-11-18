@@ -30,17 +30,18 @@ const RightSidebar = () => {
       <div className="flex flex-col gap-6">
         {/* Search Bar */}
         <form onSubmit={handleSearch} className="flex gap-1 w-full">
-          <div className="flex gap-1 px-4 w-full rounded-lg bg-dark-4 items-center">
+          <div className="flex gap-1 px-4 w-full rounded-lg bg-slate-100 border border-slate-200 items-center">
             <img
               src="/assets/icons/search.svg"
               width={20}
               height={20}
               alt="search"
+              className="opacity-60"
             />
             <Input
               type="text"
-              placeholder="Search"
-              className="explore-search border-0 bg-dark-4 focus-visible:ring-0"
+              placeholder="Search for friends, groups, pages"
+              className="explore-search border-0 bg-transparent focus-visible:ring-0 text-slate-700 placeholder:text-slate-400"
               value={searchValue}
               onChange={(e) => setSearchValue(e.target.value)}
             />
@@ -49,7 +50,7 @@ const RightSidebar = () => {
 
         {/* Trending Hashtags */}
         <div className="flex flex-col gap-4">
-          <h3 className="h3-bold text-light-1">Recent Updates</h3>
+          <h3 className="h3-bold text-slate-900">Recent Updates</h3>
           {isLoadingHashtags ? (
             <Loader />
           ) : trendingHashtags && trendingHashtags.length > 0 ? (
@@ -59,20 +60,20 @@ const RightSidebar = () => {
                   <Link
                     to={`/explore?search=${encodeURIComponent(item.hashtag)}`}
                     className="flex justify-between items-center hover:text-primary-500 transition-colors">
-                    <span className="text-light-1">{item.hashtag}</span>
-                    <span className="text-light-3 text-sm">{item.count} Posts</span>
+                    <span className="text-slate-900">{item.hashtag}</span>
+                    <span className="text-slate-500 text-sm">{item.count} Posts</span>
                   </Link>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="text-light-3 text-sm">No trending hashtags yet</p>
+            <p className="text-slate-500 text-sm">No trending hashtags yet</p>
           )}
         </div>
 
         {/* Suggested Friends */}
         <div className="flex flex-col gap-4">
-          <h3 className="h3-bold text-light-1">Suggested Friends</h3>
+          <h3 className="h3-bold text-slate-900">Suggested Friends</h3>
           {isLoadingUsers ? (
             <Loader />
           ) : filteredUsers.length > 0 ? (
@@ -91,9 +92,9 @@ const RightSidebar = () => {
                       className="w-10 h-10 rounded-full"
                     />
                     <div className="flex flex-col">
-                      <p className="body-medium text-light-1">{suggestedUser.name}</p>
+                      <p className="body-medium text-slate-900">{suggestedUser.name}</p>
                       {suggestedUser.username && (
-                        <p className="small-regular text-light-3">@{suggestedUser.username}</p>
+                        <p className="small-regular text-slate-500">@{suggestedUser.username}</p>
                       )}
                     </div>
                   </Link>
@@ -110,7 +111,7 @@ const RightSidebar = () => {
               ))}
             </ul>
           ) : (
-            <p className="text-light-3 text-sm">No suggested users</p>
+            <p className="text-slate-500 text-sm">No suggested users</p>
           )}
         </div>
       </div>

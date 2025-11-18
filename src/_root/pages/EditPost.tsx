@@ -16,20 +16,22 @@ const EditPost = () => {
     );
 
   return (
-    <div className="flex flex-1">
+    <div className="flex flex-1 bg-pastel-light">
       <div className="common-container">
-        <div className="flex-start gap-3 justify-start w-full max-w-5xl">
-          <img
-            src="/assets/icons/edit.svg"
-            width={36}
-            height={36}
-            alt="edit"
-            className="invert-white"
-          />
-          <h2 className="h3-bold md:h2-bold text-left w-full">Edit Post</h2>
-        </div>
+        <div className="max-w-2xl w-full">
+          <div className="mb-6">
+            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-2">
+              Edit Post
+            </h2>
+            <p className="text-slate-600 text-sm">
+              Update your post content and details
+            </p>
+          </div>
 
-        {isLoading ? <Loader /> : <PostForm action="Update" post={post} />}
+          <div className="rounded-card-lg bg-white border border-slate-200/60 glass-shadow p-6 sm:p-8">
+            {isLoading ? <Loader /> : <PostForm action="Update" post={post} />}
+          </div>
+        </div>
       </div>
     </div>
   );

@@ -83,89 +83,113 @@ const PostForm = ({ post, action }: PostFormProps) => {
     <Form {...form}>
       <form
         onSubmit={form.handleSubmit(handleSubmit)}
-        className="flex flex-col gap-9 w-full  max-w-5xl">
-        <FormField
-          control={form.control}
-          name="caption"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel className="shad-form_label">Caption</FormLabel>
-              <FormControl>
-                <Textarea
-                  className="shad-textarea custom-scrollbar"
-                  {...field}
-                />
-              </FormControl>
-              <FormMessage className="shad-form_message" />
-            </FormItem>
-          )}
-        />
+        className="flex flex-col gap-6 w-full">
+        {/* User Avatar & "What's in your mind" */}
+        <div className="flex items-start gap-4 pb-4 border-b border-slate-200">
+          <img
+            src={user.imageUrl || "/assets/icons/profile-placeholder.svg"}
+            alt={user.name}
+            className="h-12 w-12 rounded-full border-2 border-slate-100 flex-shrink-0"
+          />
+          <div className="flex-1">
+            <FormField
+              control={form.control}
+              name="caption"
+              render={({ field }) => (
+                <FormItem>
+                  <FormControl>
+                    <Textarea
+                      placeholder="What's in your mind?"
+                      className="min-h-[120px] resize-none border-0 bg-slate-50 rounded-xl px-4 py-3 text-base placeholder:text-slate-400 focus-visible:ring-2 focus-visible:ring-primary-500/20 focus-visible:bg-white transition-all"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage className="shad-form_message" />
+                </FormItem>
+              )}
+            />
+          </div>
+        </div>
 
+        {/* Media Upload */}
         <FormField
           control={form.control}
           name="file"
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="shad-form_label">Add Photos</FormLabel>
               <FormControl>
-                <FileUploader
-                  fieldChange={field.onChange}
-                  mediaUrl={post?.imageUrl}
-                />
+                <div className="rounded-xl border-2 border-dashed border-slate-200 bg-slate-50/50 hover:border-primary-300 hover:bg-primary-50/30 transition-colors">
+                  <FileUploader
+                    fieldChange={field.onChange}
+                    mediaUrl={post?.imageUrl}
+                  />
+                </div>
               </FormControl>
               <FormMessage className="shad-form_message" />
             </FormItem>
           )}
         />
 
-        <FormField
-          control={form.control}
-          name="location"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel className="shad-form_label">Add Location</FormLabel>
-              <FormControl>
-                <Input type="text" className="shad-input" {...field} />
-              </FormControl>
-              <FormMessage className="shad-form_message" />
-            </FormItem>
-          )}
-        />
+        {/* Additional Options */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+          <FormField
+            control={form.control}
+            name="location"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className="text-sm font-medium text-slate-700">
+                  📍 Location
+                </FormLabel>
+                <FormControl>
+                  <Input 
+                    type="text" 
+                    placeholder="Add location"
+                    className="bg-slate-50 border-slate-200 rounded-lg focus-visible:ring-2 focus-visible:ring-primary-500/20 focus-visible:bg-white"
+                    {...field} 
+                  />
+                </FormControl>
+                <FormMessage className="shad-form_message" />
+              </FormItem>
+            )}
+          />
 
-        <FormField
-          control={form.control}
-          name="tags"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel className="shad-form_label">
-                Add Tags (separated by comma " , ")
-              </FormLabel>
-              <FormControl>
-                <Input
-                  placeholder="Art, Expression, Learn"
-                  type="text"
-                  className="shad-input"
-                  {...field}
-                />
-              </FormControl>
-              <FormMessage className="shad-form_message" />
-            </FormItem>
-          )}
-        />
+          <FormField
+            control={form.control}
+            name="tags"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className="text-sm font-medium text-slate-700">
+                  🏷️ Tags
+                </FormLabel>
+                <FormControl>
+                  <Input
+                    placeholder="Art, Expression, Learn"
+                    type="text"
+                    className="bg-slate-50 border-slate-200 rounded-lg focus-visible:ring-2 focus-visible:ring-primary-500/20 focus-visible:bg-white"
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage className="shad-form_message" />
+              </FormItem>
+            )}
+          />
+        </div>
 
-        <div className="flex gap-4 items-center justify-end">
+        {/* Action Buttons */}
+        <div className="flex gap-3 items-center justify-end pt-4 border-t border-slate-200">
           <Button
             type="button"
-            className="shad-button_dark_4"
+            variant="outline"
+            className="rounded-full px-6 py-2.5 border-slate-300 text-slate-700 hover:bg-slate-50"
             onClick={() => navigate(-1)}>
             Cancel
           </Button>
           <Button
             type="submit"
-            className="shad-button_primary whitespace-nowrap"
+            className="rounded-full bg-gradient-to-r from-blue-500 to-purple-500 text-white px-6 py-2.5 hover:shadow-lg hover:scale-105 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             disabled={isLoadingCreate || isLoadingUpdate}>
             {(isLoadingCreate || isLoadingUpdate) && <Loader />}
-            {action} Post
+            {action === "Create" ? "Share Post" : "Update Post"}
           </Button>
         </div>
       </form>

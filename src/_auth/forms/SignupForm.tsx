@@ -62,7 +62,10 @@ const SignupForm = () => {
       }
     } catch (error: any) {
       console.error("Signup error:", error);
+      
+      // Error message is already user-friendly from createUserAccount
       const errorMessage = error?.message || "Something went wrong. Please try again.";
+      
       toast({ 
         title: "Sign up failed", 
         description: errorMessage,

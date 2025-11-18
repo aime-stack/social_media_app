@@ -58,8 +58,33 @@ export async function createUserAccount(user: INewUser) {
     return newUser;
   } catch (error: any) {
     console.error("createUserAccount error:", error);
+    
     // Extract meaningful error message from Appwrite
-    const errorMessage = error?.message || error?.response?.message || error?.type || "Failed to create account. Please try again.";
+    let errorMessage = "Failed to create account. Please try again.";
+    
+    if (error?.message) {
+      const msg = error.message.toLowerCase();
+      
+      // User-friendly error messages
+      if (msg.includes("email") && (msg.includes("invalid") || msg.includes("format"))) {
+        errorMessage = "Please enter a valid email address.";
+      } else if (msg.includes("password") && (msg.includes("weak") || msg.includes("length"))) {
+        errorMessage = "Password must be at least 8 characters long.";
+      } else if (msg.includes("already exists") || msg.includes("duplicate")) {
+        errorMessage = "An account with this email already exists. Please sign in instead.";
+      } else if (msg.includes("cors") || msg.includes("network")) {
+        errorMessage = "Network error. Please check your connection and try again.";
+      } else if (msg.includes("session")) {
+        errorMessage = "Account created but login failed. Please try signing in manually.";
+      } else {
+        errorMessage = error.message;
+      }
+    } else if (error?.response?.message) {
+      errorMessage = error.response.message;
+    } else if (error?.type) {
+      errorMessage = `Error: ${error.type}`;
+    }
+    
     throw new Error(errorMessage);
   }
 }
@@ -96,7 +121,28 @@ export async function saveUserToDB(user: {
     return newUser;
   } catch (error: any) {
     console.error("saveUserToDB error:", error);
-    const errorMessage = error?.message || error?.response?.message || error?.type || "Failed to save user to database";
+    
+    let errorMessage = "Failed to save user profile. Please try again.";
+    
+    if (error?.message) {
+      const msg = error.message.toLowerCase();
+      
+      // User-friendly error messages
+      if (msg.includes("permission") || msg.includes("unauthorized")) {
+        errorMessage = "Permission denied. Please try signing in again.";
+      } else if (msg.includes("duplicate") || msg.includes("already exists")) {
+        errorMessage = "Username already taken. Please choose a different username.";
+      } else if (msg.includes("cors") || msg.includes("network")) {
+        errorMessage = "Network error. Please check your connection and try again.";
+      } else {
+        errorMessage = error.message;
+      }
+    } else if (error?.response?.message) {
+      errorMessage = error.response.message;
+    } else if (error?.type) {
+      errorMessage = `Error: ${error.type}`;
+    }
+    
     throw new Error(errorMessage);
   }
 }
@@ -113,7 +159,32 @@ export async function signInAccount(user: { email: string; password: string }) {
     return session;
   } catch (error: any) {
     console.error("signInAccount error:", error);
-    const errorMessage = error?.message || error?.response?.message || error?.type || "Invalid email or password";
+    
+    let errorMessage = "Invalid email or password. Please try again.";
+    
+    if (error?.message) {
+      const msg = error.message.toLowerCase();
+      
+      // User-friendly error messages
+      if (msg.includes("invalid credentials") || msg.includes("wrong password") || msg.includes("invalid email")) {
+        errorMessage = "Invalid email or password. Please check your credentials and try again.";
+      } else if (msg.includes("user not found") || msg.includes("account not found")) {
+        errorMessage = "No account found with this email. Please sign up first.";
+      } else if (msg.includes("cors") || msg.includes("network")) {
+        errorMessage = "Network error. Please check your connection and try again.";
+      } else if (msg.includes("rate limit") || msg.includes("too many")) {
+        errorMessage = "Too many login attempts. Please wait a moment and try again.";
+      } else if (msg.includes("session")) {
+        errorMessage = "Failed to create session. Please try again.";
+      } else {
+        errorMessage = error.message;
+      }
+    } else if (error?.response?.message) {
+      errorMessage = error.response.message;
+    } else if (error?.type) {
+      errorMessage = `Error: ${error.type}`;
+    }
+    
     throw new Error(errorMessage);
   }
 }
