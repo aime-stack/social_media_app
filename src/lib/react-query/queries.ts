@@ -11,6 +11,16 @@ import {
   signInAccount,
   getCurrentUser,
   signOutAccount,
+  createComment,
+  getPostComments,
+  updateComment,
+  deleteComment,
+  createAd,
+  boostPost,
+  getBoostedPosts,
+  getUserAds,
+  getActiveAds,
+  updateAdStatus,
   getUsers,
   createPost,
   getPostById,
@@ -21,12 +31,25 @@ import {
   getUserById,
   updateUser,
   getRecentPosts,
+  getPopularPosts,
+  getDiscoverPosts,
+  getTrendingHashtags,
   getInfinitePosts,
   searchPosts,
   savePost,
   deleteSavedPost,
+  getLikedPosts,
 } from "@/lib/appwrite/api";
-import { INewPost, INewUser, IUpdatePost, IUpdateUser } from "@/types";
+import {
+  INewPost,
+  INewUser,
+  IUpdatePost,
+  IUpdateUser,
+  INewComment,
+  IUpdateComment,
+  INewAd,
+  IBoostPost,
+} from "@/types";
 
 // ============================================================
 // AUTH QUERIES
@@ -87,6 +110,27 @@ export const useGetRecentPosts = () => {
   });
 };
 
+export const useGetPopularPosts = () => {
+  return useQuery({
+    queryKey: [QUERY_KEYS.GET_POPULAR_POSTS],
+    queryFn: getPopularPosts,
+  });
+};
+
+export const useGetDiscoverPosts = () => {
+  return useQuery({
+    queryKey: [QUERY_KEYS.GET_DISCOVER_POSTS],
+    queryFn: getDiscoverPosts,
+  });
+};
+
+export const useGetTrendingHashtags = () => {
+  return useQuery({
+    queryKey: [QUERY_KEYS.GET_TRENDING_HASHTAGS],
+    queryFn: getTrendingHashtags,
+  });
+};
+
 export const useCreatePost = () => {
   const queryClient = useQueryClient();
   return useMutation({
@@ -111,6 +155,14 @@ export const useGetUserPosts = (userId?: string) => {
   return useQuery({
     queryKey: [QUERY_KEYS.GET_USER_POSTS, userId],
     queryFn: () => getUserPosts(userId),
+    enabled: !!userId,
+  });
+};
+
+export const useGetLikedPosts = (userId?: string) => {
+  return useQuery({
+    queryKey: [QUERY_KEYS.GET_LIKED_POSTS, userId],
+    queryFn: () => getLikedPosts(userId),
     enabled: !!userId,
   });
 };
@@ -162,6 +214,9 @@ export const useLikePost = () => {
       });
       queryClient.invalidateQueries({
         queryKey: [QUERY_KEYS.GET_CURRENT_USER],
+      });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.GET_LIKED_POSTS],
       });
     },
   });
@@ -240,6 +295,157 @@ export const useUpdateUser = () => {
       });
       queryClient.invalidateQueries({
         queryKey: [QUERY_KEYS.GET_USER_BY_ID, data?.$id],
+      });
+    },
+  });
+};
+
+// ============================================================
+// COMMENT QUERIES
+// ============================================================
+
+export const useGetPostComments = (postId?: string) => {
+  return useQuery({
+    queryKey: [QUERY_KEYS.GET_POST_COMMENTS, postId],
+    queryFn: () => getPostComments(postId as string),
+    enabled: !!postId,
+  });
+};
+
+export const useCreateComment = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (comment: INewComment) => createComment(comment),
+    onSuccess: (data) => {
+      if (data?.postId) {
+        queryClient.invalidateQueries({
+          queryKey: [QUERY_KEYS.GET_POST_COMMENTS, data.postId],
+        });
+        queryClient.invalidateQueries({
+          queryKey: [QUERY_KEYS.GET_POST_BY_ID, data.postId],
+        });
+      }
+    },
+  });
+};
+
+export const useUpdateComment = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (comment: IUpdateComment) => updateComment(comment),
+    onSuccess: (data) => {
+      if (data?.postId) {
+        queryClient.invalidateQueries({
+          queryKey: [QUERY_KEYS.GET_POST_COMMENTS, data.postId],
+        });
+      }
+    },
+  });
+};
+
+export const useDeleteComment = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      commentId,
+      postId,
+    }: {
+      commentId: string;
+      postId: string;
+    }) => deleteComment(commentId, postId),
+    onSuccess: (_data, variables) => {
+      if (variables?.postId) {
+        queryClient.invalidateQueries({
+          queryKey: [QUERY_KEYS.GET_POST_COMMENTS, variables.postId],
+        });
+        queryClient.invalidateQueries({
+          queryKey: [QUERY_KEYS.GET_POST_BY_ID, variables.postId],
+        });
+      }
+    },
+  });
+};
+
+// ============================================================
+// ADS / BOOST QUERIES
+// ============================================================
+
+export const useCreateAd = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (ad: INewAd) => createAd(ad),
+    onSuccess: (data) => {
+      if (data?.userId) {
+        queryClient.invalidateQueries({
+          queryKey: [QUERY_KEYS.GET_USER_ADS, data.userId],
+        });
+      }
+    },
+  });
+};
+
+export const useBoostPost = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (boost: IBoostPost) => boostPost(boost),
+    onSuccess: (data) => {
+      if (data?.userId) {
+        queryClient.invalidateQueries({
+          queryKey: [QUERY_KEYS.GET_USER_ADS, data.userId],
+        });
+      }
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.GET_BOOSTED_POSTS],
+      });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.GET_ACTIVE_ADS],
+      });
+    },
+  });
+};
+
+export const useGetBoostedPosts = () => {
+  return useQuery({
+    queryKey: [QUERY_KEYS.GET_BOOSTED_POSTS],
+    queryFn: getBoostedPosts,
+  });
+};
+
+export const useGetUserAds = (userId?: string) => {
+  return useQuery({
+    queryKey: [QUERY_KEYS.GET_USER_ADS, userId],
+    queryFn: () => getUserAds(userId as string),
+    enabled: !!userId,
+  });
+};
+
+export const useGetActiveAds = () => {
+  return useQuery({
+    queryKey: [QUERY_KEYS.GET_ACTIVE_ADS],
+    queryFn: getActiveAds,
+  });
+};
+
+export const useUpdateAdStatus = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      adId,
+      status,
+      userId,
+    }: {
+      adId: string;
+      status: "active" | "paused" | "completed" | "pending";
+      userId?: string;
+    }) => updateAdStatus(adId, status),
+    onSuccess: (_data, variables) => {
+      if (variables?.userId) {
+        queryClient.invalidateQueries({
+          queryKey: [QUERY_KEYS.GET_USER_ADS, variables.userId],
+        });
+      }
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.GET_ACTIVE_ADS],
       });
     },
   });

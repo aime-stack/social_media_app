@@ -49,28 +49,44 @@ const UpdateProfile = () => {
 
   // Handler
   const handleUpdate = async (value: z.infer<typeof ProfileValidation>) => {
-    const updatedUser = await updateUser({
-      userId: currentUser.$id,
-      name: value.name,
-      bio: value.bio,
-      file: value.file,
-      imageUrl: currentUser.imageUrl,
-      imageId: currentUser.imageId,
-    });
+    try {
+      const updatedUser = await updateUser({
+        userId: currentUser.$id,
+        name: value.name,
+        bio: value.bio,
+        file: value.file,
+        imageUrl: currentUser.imageUrl || "",
+        imageId: currentUser.imageId || "",
+      });
 
-    if (!updatedUser) {
+      if (!updatedUser) {
+        toast({
+          title: `Update user failed. Please try again.`,
+          variant: "destructive",
+        });
+        return;
+      }
+
+      setUser({
+        ...user,
+        name: updatedUser.name,
+        bio: updatedUser.bio,
+        imageUrl: updatedUser.imageUrl,
+      });
+      
       toast({
-        title: `Update user failed. Please try again.`,
+        title: `Profile updated successfully!`,
+      });
+      
+      return navigate(`/profile/${id}`);
+    } catch (error: any) {
+      console.error("Update profile error:", error);
+      toast({
+        title: `Update failed`,
+        description: error?.message || "Failed to update profile. Please try again.",
+        variant: "destructive",
       });
     }
-
-    setUser({
-      ...user,
-      name: updatedUser?.name,
-      bio: updatedUser?.bio,
-      imageUrl: updatedUser?.imageUrl,
-    });
-    return navigate(`/profile/${id}`);
   };
 
   return (

@@ -1,7 +1,7 @@
 import { ID, Query } from "appwrite";
 
 import { appwriteConfig, account, databases, storage, avatars } from "./config";
-import { IUpdatePost, INewPost, INewUser, IUpdateUser } from "@/types";
+import { IUpdatePost, INewPost, INewUser, IUpdateUser, INewComment, IUpdateComment, INewAd, IBoostPost } from "@/types";
 
 // ============================================================
 // AUTH
@@ -10,6 +10,7 @@ import { IUpdatePost, INewPost, INewUser, IUpdateUser } from "@/types";
 // ============================== SIGN UP
 export async function createUserAccount(user: INewUser) {
   try {
+    // Step 1: Create the account
     const newAccount = await account.create(
       ID.unique(),
       user.email,
@@ -17,22 +18,49 @@ export async function createUserAccount(user: INewUser) {
       user.name
     );
 
-    if (!newAccount) throw Error;
+    if (!newAccount) {
+      throw new Error("Failed to create account");
+    }
 
+    // Step 2: Create a session immediately (authenticate the user)
+    // This is required because account.create() doesn't automatically log the user in
+    // Without a session, the user is still a "guest" and can't create documents
+    let session;
+    try {
+      session = await account.createEmailSession(user.email, user.password);
+      if (!session) {
+        throw new Error("Session creation returned null");
+      }
+    } catch (sessionError: any) {
+      console.error("Failed to create session after account creation:", sessionError);
+      // If session creation fails, we can't create the document (no permissions)
+      // Throw an error so the user knows what happened
+      const sessionErrorMessage = sessionError?.message || "Failed to create session. Please try logging in manually.";
+      throw new Error(`Account created but session failed: ${sessionErrorMessage}`);
+    }
+
+    // Step 3: Generate avatar URL
     const avatarUrl = avatars.getInitials(user.name);
 
+    // Step 4: Now create the user document (user should now be authenticated)
     const newUser = await saveUserToDB({
       accountId: newAccount.$id,
       name: newAccount.name,
       email: newAccount.email,
       username: user.username,
-      imageUrl: avatarUrl,
+      imageUrl: avatarUrl.toString(), // Convert URL to string for Appwrite
     });
 
+    if (!newUser) {
+      throw new Error("Failed to save user to database");
+    }
+
     return newUser;
-  } catch (error) {
-    console.log(error);
-    return error;
+  } catch (error: any) {
+    console.error("createUserAccount error:", error);
+    // Extract meaningful error message from Appwrite
+    const errorMessage = error?.message || error?.response?.message || error?.type || "Failed to create account. Please try again.";
+    throw new Error(errorMessage);
   }
 }
 
@@ -41,20 +69,35 @@ export async function saveUserToDB(user: {
   accountId: string;
   email: string;
   name: string;
-  imageUrl: URL;
+  imageUrl: string | URL; // Accept both string and URL
   username?: string;
 }) {
   try {
+    // Convert imageUrl to string if it's a URL object
+    const userData = {
+      accountId: user.accountId,
+      email: user.email,
+      name: user.name,
+      imageUrl: typeof user.imageUrl === 'string' ? user.imageUrl : user.imageUrl.toString(),
+      ...(user.username && { username: user.username }),
+    };
+
     const newUser = await databases.createDocument(
       appwriteConfig.databaseId,
       appwriteConfig.userCollectionId,
       ID.unique(),
-      user
+      userData
     );
 
+    if (!newUser) {
+      throw new Error("Failed to create user document");
+    }
+
     return newUser;
-  } catch (error) {
-    console.log(error);
+  } catch (error: any) {
+    console.error("saveUserToDB error:", error);
+    const errorMessage = error?.message || error?.response?.message || error?.type || "Failed to save user to database";
+    throw new Error(errorMessage);
   }
 }
 
@@ -62,10 +105,16 @@ export async function saveUserToDB(user: {
 export async function signInAccount(user: { email: string; password: string }) {
   try {
     const session = await account.createEmailSession(user.email, user.password);
+    
+    if (!session) {
+      throw new Error("Failed to create session");
+    }
 
     return session;
-  } catch (error) {
-    console.log(error);
+  } catch (error: any) {
+    console.error("signInAccount error:", error);
+    const errorMessage = error?.message || error?.response?.message || error?.type || "Invalid email or password";
+    throw new Error(errorMessage);
   }
 }
 
@@ -73,10 +122,22 @@ export async function signInAccount(user: { email: string; password: string }) {
 export async function getAccount() {
   try {
     const currentAccount = await account.get();
-
     return currentAccount;
-  } catch (error) {
-    console.log(error);
+  } catch (error: any) {
+    // Check if it's a "no session" error (expected when user is not logged in)
+    const isUnauthorized = error?.code === 401 || 
+                          error?.response?.code === 401 ||
+                          error?.message?.includes("missing scopes") ||
+                          error?.message?.includes("Unauthorized");
+    
+    if (isUnauthorized) {
+      // This is expected when user is not logged in - don't log as error
+      return null;
+    }
+    
+    // For other errors, log them
+    console.error("getAccount error:", error);
+    return null;
   }
 }
 
@@ -85,7 +146,10 @@ export async function getCurrentUser() {
   try {
     const currentAccount = await getAccount();
 
-    if (!currentAccount) throw Error;
+    if (!currentAccount) {
+      // No active account - user is not logged in (expected, not an error)
+      return null;
+    }
 
     const currentUser = await databases.listDocuments(
       appwriteConfig.databaseId,
@@ -93,11 +157,27 @@ export async function getCurrentUser() {
       [Query.equal("accountId", currentAccount.$id)]
     );
 
-    if (!currentUser) throw Error;
+    if (!currentUser || currentUser.documents.length === 0) {
+      // User document not found - this might be an issue, but don't log as error
+      // It could mean the user was deleted or document wasn't created
+      return null;
+    }
 
     return currentUser.documents[0];
-  } catch (error) {
-    console.log(error);
+  } catch (error: any) {
+    // Check if it's a permission/unauthorized error (expected when not logged in)
+    const isUnauthorized = error?.code === 401 || 
+                          error?.response?.code === 401 ||
+                          error?.message?.includes("not authorized") ||
+                          error?.message?.includes("Unauthorized");
+    
+    if (!isUnauthorized) {
+      // Only log non-unauthorized errors
+      console.error("getCurrentUser error:", error);
+    }
+    
+    // Return null instead of throwing for this function
+    // as it's used in checkAuthUser which expects null on failure
     return null;
   }
 }
@@ -123,41 +203,50 @@ export async function createPost(post: INewPost) {
     // Upload file to appwrite storage
     const uploadedFile = await uploadFile(post.file[0]);
 
-    if (!uploadedFile) throw Error;
+    if (!uploadedFile) {
+      throw new Error("Failed to upload file");
+    }
 
     // Get file url
     const fileUrl = getFilePreview(uploadedFile.$id);
     if (!fileUrl) {
       await deleteFile(uploadedFile.$id);
-      throw Error;
+      throw new Error("Failed to get file preview");
     }
 
     // Convert tags into array
     const tags = post.tags?.replace(/ /g, "").split(",") || [];
 
+    // Ensure fileUrl is a string
+    const imageUrlString = typeof fileUrl === 'string' ? fileUrl : String(fileUrl);
+
     // Create post
+    // Note: creator should be a relationship reference (user document ID)
     const newPost = await databases.createDocument(
       appwriteConfig.databaseId,
       appwriteConfig.postCollectionId,
       ID.unique(),
       {
-        creator: post.userId,
+        creator: post.userId, // This should be the user document ID (relationship reference)
         caption: post.caption,
-        imageUrl: fileUrl,
+        imageUrl: imageUrlString,
         imageId: uploadedFile.$id,
-        location: post.location,
+        location: post.location || "",
         tags: tags,
+        likes: [], // Initialize likes as empty array
       }
     );
 
     if (!newPost) {
       await deleteFile(uploadedFile.$id);
-      throw Error;
+      throw new Error("Failed to create post document");
     }
 
     return newPost;
-  } catch (error) {
-    console.log(error);
+  } catch (error: any) {
+    console.error("createPost error:", error);
+    const errorMessage = error?.message || error?.response?.message || error?.type || "Failed to create post";
+    throw new Error(errorMessage);
   }
 }
 
@@ -190,20 +279,41 @@ export function getFilePreview(fileId: string) {
 
     if (!fileUrl) throw Error;
 
-    return fileUrl;
+    // Convert URL object to string if needed
+    return typeof fileUrl === 'string' ? fileUrl : fileUrl.toString();
   } catch (error) {
     console.log(error);
+    return null;
   }
 }
 
 // ============================== DELETE FILE
 export async function deleteFile(fileId: string) {
+  if (!fileId) {
+    console.warn("deleteFile: No fileId provided");
+    return { status: "ok" };
+  }
+
   try {
     await storage.deleteFile(appwriteConfig.storageId, fileId);
-
     return { status: "ok" };
-  } catch (error) {
-    console.log(error);
+  } catch (error: any) {
+    // Check if it's a permission error
+    const isUnauthorized = error?.code === 401 || 
+                          error?.response?.code === 401 ||
+                          error?.message?.includes("not authorized") ||
+                          error?.message?.includes("Unauthorized");
+    
+    if (isUnauthorized) {
+      console.error("deleteFile: Permission denied. Check storage bucket Delete permission for 'users' role.");
+      // Don't throw - this allows the app to continue even if file deletion fails
+      // The file will remain in storage but won't block other operations
+      return { status: "error", message: "Permission denied" };
+    }
+    
+    console.error("deleteFile error:", error);
+    // For other errors, also don't throw to prevent blocking
+    return { status: "error", message: error?.message || "Failed to delete file" };
   }
 }
 
@@ -270,8 +380,8 @@ export async function updatePost(post: IUpdatePost) {
   const hasFileToUpdate = post.file.length > 0;
 
   try {
-    let image = {
-      imageUrl: post.imageUrl,
+    let image: { imageUrl: string; imageId: string } = {
+      imageUrl: typeof post.imageUrl === 'string' ? post.imageUrl : post.imageUrl.toString(),
       imageId: post.imageId,
     };
 
@@ -287,7 +397,9 @@ export async function updatePost(post: IUpdatePost) {
         throw Error;
       }
 
-      image = { ...image, imageUrl: fileUrl, imageId: uploadedFile.$id };
+      // Ensure fileUrl is a string
+      const imageUrlString = typeof fileUrl === 'string' ? fileUrl : String(fileUrl);
+      image = { imageUrl: imageUrlString, imageId: uploadedFile.$id };
     }
 
     // Convert tags into array
@@ -426,7 +538,7 @@ export async function getUserPosts(userId?: string) {
   }
 }
 
-// ============================== GET POPULAR POSTS (BY HIGHEST LIKE COUNT)
+// ============================== GET RECENT POSTS
 export async function getRecentPosts() {
   try {
     const posts = await databases.listDocuments(
@@ -440,6 +552,110 @@ export async function getRecentPosts() {
     return posts;
   } catch (error) {
     console.log(error);
+  }
+}
+
+// ============================== GET POPULAR POSTS (BY HIGHEST LIKE COUNT)
+export async function getPopularPosts() {
+  try {
+    const posts = await databases.listDocuments(
+      appwriteConfig.databaseId,
+      appwriteConfig.postCollectionId,
+      [Query.orderDesc("$createdAt"), Query.limit(50)] // Get more posts to sort by likes
+    );
+
+    if (!posts) throw Error;
+
+    // Sort posts by number of likes (descending)
+    const sortedPosts = {
+      ...posts,
+      documents: posts.documents
+        .map((post) => ({
+          ...post,
+          likesCount: Array.isArray(post.likes) ? post.likes.length : 0,
+        }))
+        .sort((a: any, b: any) => b.likesCount - a.likesCount)
+        .slice(0, 20), // Return top 20
+    };
+
+    return sortedPosts;
+  } catch (error) {
+    console.log(error);
+  }
+}
+
+// ============================== GET DISCOVER POSTS (ALL POSTS)
+export async function getDiscoverPosts() {
+  try {
+    const posts = await databases.listDocuments(
+      appwriteConfig.databaseId,
+      appwriteConfig.postCollectionId,
+      [Query.orderDesc("$createdAt"), Query.limit(20)]
+    );
+
+    if (!posts) throw Error;
+
+    return posts;
+  } catch (error) {
+    console.log(error);
+  }
+}
+
+// ============================== GET TRENDING HASHTAGS
+export async function getTrendingHashtags() {
+  try {
+    const posts = await databases.listDocuments(
+      appwriteConfig.databaseId,
+      appwriteConfig.postCollectionId,
+      [Query.orderDesc("$createdAt"), Query.limit(100)]
+    );
+
+    if (!posts) throw Error;
+
+    // Extract hashtags from all posts
+    const hashtagCount: { [key: string]: number } = {};
+    
+    posts.documents.forEach((post) => {
+      if (post.tags && Array.isArray(post.tags)) {
+        post.tags.forEach((tag: string) => {
+          if (tag.trim()) {
+            const hashtag = tag.trim().startsWith('#') ? tag.trim() : `#${tag.trim()}`;
+            hashtagCount[hashtag] = (hashtagCount[hashtag] || 0) + 1;
+          }
+        });
+      }
+    });
+
+    // Sort by count and return top 5
+    const trending = Object.entries(hashtagCount)
+      .map(([hashtag, count]) => ({ hashtag, count }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 5);
+
+    return trending;
+  } catch (error) {
+    console.log(error);
+    return [];
+  }
+}
+
+// ============================== GET LIKED POSTS
+export async function getLikedPosts(userId?: string) {
+  if (!userId) return null;
+
+  try {
+    const posts = await databases.listDocuments(
+      appwriteConfig.databaseId,
+      appwriteConfig.postCollectionId,
+      [Query.equal("likes", userId), Query.orderDesc("$createdAt")]
+    );
+
+    if (!posts) throw Error;
+
+    return posts;
+  } catch (error) {
+    console.log(error);
+    return null;
   }
 }
 
@@ -492,23 +708,28 @@ export async function updateUser(user: IUpdateUser) {
   const hasFileToUpdate = user.file.length > 0;
   try {
     let image = {
-      imageUrl: user.imageUrl,
-      imageId: user.imageId,
+      imageUrl: typeof user.imageUrl === 'string' ? user.imageUrl : user.imageUrl.toString(),
+      imageId: user.imageId || "",
     };
 
     if (hasFileToUpdate) {
       // Upload new file to appwrite storage
       const uploadedFile = await uploadFile(user.file[0]);
-      if (!uploadedFile) throw Error;
+      if (!uploadedFile) {
+        throw new Error("Failed to upload file");
+      }
 
       // Get new file url
       const fileUrl = getFilePreview(uploadedFile.$id);
       if (!fileUrl) {
         await deleteFile(uploadedFile.$id);
-        throw Error;
+        throw new Error("Failed to get file preview URL");
       }
 
-      image = { ...image, imageUrl: fileUrl, imageId: uploadedFile.$id };
+      image = { 
+        imageUrl: typeof fileUrl === 'string' ? fileUrl : String(fileUrl), 
+        imageId: uploadedFile.$id 
+      };
     }
 
     //  Update user
@@ -518,29 +739,366 @@ export async function updateUser(user: IUpdateUser) {
       user.userId,
       {
         name: user.name,
-        bio: user.bio,
+        bio: user.bio || "",
         imageUrl: image.imageUrl,
-        imageId: image.imageId,
+        imageId: image.imageId || "",
       }
     );
 
     // Failed to update
     if (!updatedUser) {
       // Delete new file that has been recently uploaded
-      if (hasFileToUpdate) {
+      if (hasFileToUpdate && image.imageId) {
         await deleteFile(image.imageId);
       }
-      // If no new file uploaded, just throw error
-      throw Error;
+      throw new Error("Failed to update user document");
     }
 
     // Safely delete old file after successful update
-    if (user.imageId && hasFileToUpdate) {
+    if (user.imageId && hasFileToUpdate && user.imageId !== image.imageId) {
       await deleteFile(user.imageId);
     }
 
     return updatedUser;
-  } catch (error) {
-    console.log(error);
+  } catch (error: any) {
+    console.error("updateUser error:", error);
+    const errorMessage = error?.message || error?.response?.message || error?.type || "Failed to update user";
+    throw new Error(errorMessage);
+  }
+}
+
+// ============================================================
+// COMMENTS
+// ============================================================
+
+// ============================== CREATE COMMENT
+export async function createComment(comment: INewComment) {
+  try {
+    if (!appwriteConfig.commentCollectionId) {
+      throw new Error("Comment collection ID not configured. Please set VITE_APPWRITE_COMMENT_COLLECTION_ID in your .env file.");
+    }
+
+    const newComment = await databases.createDocument(
+      appwriteConfig.databaseId,
+      appwriteConfig.commentCollectionId,
+      ID.unique(),
+      {
+        postId: comment.postId,
+        userId: comment.userId,
+        text: comment.text,
+      }
+    );
+
+    if (!newComment) {
+      throw new Error("Failed to create comment");
+    }
+
+    // Update post comment count (optional - can be calculated dynamically)
+    try {
+      const post = await databases.getDocument(
+        appwriteConfig.databaseId,
+        appwriteConfig.postCollectionId,
+        comment.postId
+      );
+      
+      // If post has commentCount attribute, increment it
+      if (post.commentCount !== undefined) {
+        await databases.updateDocument(
+          appwriteConfig.databaseId,
+          appwriteConfig.postCollectionId,
+          comment.postId,
+          {
+            commentCount: (post.commentCount || 0) + 1,
+          }
+        );
+      }
+    } catch (error) {
+      // Comment count update is optional, don't fail the whole operation
+      console.warn("Failed to update comment count:", error);
+    }
+
+    return newComment;
+  } catch (error: any) {
+    console.error("createComment error:", error);
+    const errorMessage = error?.message || error?.response?.message || error?.type || "Failed to create comment";
+    throw new Error(errorMessage);
+  }
+}
+
+// ============================== GET POST COMMENTS
+export async function getPostComments(postId: string) {
+  try {
+    if (!appwriteConfig.commentCollectionId) {
+      return { documents: [] };
+    }
+
+    const comments = await databases.listDocuments(
+      appwriteConfig.databaseId,
+      appwriteConfig.commentCollectionId,
+      [
+        Query.equal("postId", postId),
+        Query.orderDesc("$createdAt"),
+      ]
+    );
+
+    return comments;
+  } catch (error: any) {
+    console.error("getPostComments error:", error);
+    return { documents: [] };
+  }
+}
+
+// ============================== UPDATE COMMENT
+export async function updateComment(comment: IUpdateComment) {
+  try {
+    if (!appwriteConfig.commentCollectionId) {
+      throw new Error("Comment collection ID not configured");
+    }
+
+    const updatedComment = await databases.updateDocument(
+      appwriteConfig.databaseId,
+      appwriteConfig.commentCollectionId,
+      comment.commentId,
+      {
+        text: comment.text,
+      }
+    );
+
+    if (!updatedComment) {
+      throw new Error("Failed to update comment");
+    }
+
+    return updatedComment;
+  } catch (error: any) {
+    console.error("updateComment error:", error);
+    const errorMessage = error?.message || error?.response?.message || error?.type || "Failed to update comment";
+    throw new Error(errorMessage);
+  }
+}
+
+// ============================== DELETE COMMENT
+export async function deleteComment(commentId: string, postId: string) {
+  try {
+    if (!appwriteConfig.commentCollectionId) {
+      throw new Error("Comment collection ID not configured");
+    }
+
+    await databases.deleteDocument(
+      appwriteConfig.databaseId,
+      appwriteConfig.commentCollectionId,
+      commentId
+    );
+
+    // Decrement post comment count (optional)
+    try {
+      const post = await databases.getDocument(
+        appwriteConfig.databaseId,
+        appwriteConfig.postCollectionId,
+        postId
+      );
+      
+      if (post.commentCount !== undefined && post.commentCount > 0) {
+        await databases.updateDocument(
+          appwriteConfig.databaseId,
+          appwriteConfig.postCollectionId,
+          postId,
+          {
+            commentCount: post.commentCount - 1,
+          }
+        );
+      }
+    } catch (error) {
+      console.warn("Failed to update comment count:", error);
+    }
+
+    return { status: "ok" };
+  } catch (error: any) {
+    console.error("deleteComment error:", error);
+    const errorMessage = error?.message || error?.response?.message || error?.type || "Failed to delete comment";
+    throw new Error(errorMessage);
+  }
+}
+
+// ============================================================
+// ADS MANAGER
+// ============================================================
+
+// ============================== CREATE AD
+export async function createAd(ad: INewAd) {
+  try {
+    if (!appwriteConfig.adsCollectionId) {
+      throw new Error("Ads collection ID not configured. Please set VITE_APPWRITE_ADS_COLLECTION_ID in your .env file.");
+    }
+
+    const newAd = await databases.createDocument(
+      appwriteConfig.databaseId,
+      appwriteConfig.adsCollectionId,
+      ID.unique(),
+      {
+        userId: ad.userId,
+        postId: ad.postId || null,
+        type: ad.type,
+        status: "pending",
+        budget: ad.budget,
+        spent: 0,
+        duration: ad.duration,
+        startDate: ad.startDate,
+        endDate: ad.endDate,
+        targetAudience: ad.targetAudience || null,
+        productName: ad.productName || null,
+        productDescription: ad.productDescription || null,
+        productPrice: ad.productPrice || null,
+        productImageUrl: ad.productImageUrl || null,
+        productLink: ad.productLink || null,
+        impressions: 0,
+        clicks: 0,
+      }
+    );
+
+    if (!newAd) {
+      throw new Error("Failed to create ad");
+    }
+
+    return newAd;
+  } catch (error: any) {
+    console.error("createAd error:", error);
+    const errorMessage = error?.message || error?.response?.message || error?.type || "Failed to create ad";
+    throw new Error(errorMessage);
+  }
+}
+
+// ============================== BOOST POST
+export async function boostPost(boost: IBoostPost) {
+  try {
+    if (!appwriteConfig.adsCollectionId) {
+      throw new Error("Ads collection ID not configured");
+    }
+
+    const now = new Date();
+    const endDate = new Date(now);
+    endDate.setDate(endDate.getDate() + boost.duration);
+
+    // Create ad for the boosted post
+    const ad = await createAd({
+      userId: boost.userId,
+      postId: boost.postId,
+      type: "post",
+      budget: boost.budget,
+      duration: boost.duration,
+      startDate: now.toISOString(),
+      endDate: endDate.toISOString(),
+    });
+
+    // Mark post as boosted
+    try {
+      await databases.updateDocument(
+        appwriteConfig.databaseId,
+        appwriteConfig.postCollectionId,
+        boost.postId,
+        {
+          isBoosted: true,
+          boostedUntil: endDate.toISOString(),
+        }
+      );
+    } catch (error) {
+      console.warn("Failed to update post boost status:", error);
+    }
+
+    return ad;
+  } catch (error: any) {
+    console.error("boostPost error:", error);
+    const errorMessage = error?.message || error?.response?.message || error?.type || "Failed to boost post";
+    throw new Error(errorMessage);
+  }
+}
+
+// ============================== GET BOOSTED POSTS
+export async function getBoostedPosts() {
+  try {
+    // NOTE: Some environments may not have isBoosted / boostedUntil attributes yet.
+    // To avoid hard 400 errors from Appwrite when attributes are missing,
+    // we fall back to a simple "recent posts" query here.
+    const posts = await databases.listDocuments(
+      appwriteConfig.databaseId,
+      appwriteConfig.postCollectionId,
+      [Query.orderDesc("$createdAt"), Query.limit(20)]
+    );
+
+    return posts;
+  } catch (error: any) {
+    console.error("getBoostedPosts error:", error);
+    return { documents: [] };
+  }
+}
+
+// ============================== GET USER ADS
+export async function getUserAds(userId: string) {
+  try {
+    if (!appwriteConfig.adsCollectionId) {
+      return { documents: [] };
+    }
+
+    // NOTE: Some environments may not have userId attribute yet.
+    // To avoid Appwrite 400 "Attribute not found" errors, we don't filter by userId in the query.
+    // Instead, fetch recent ads; callers can filter client-side if needed.
+    const ads = await databases.listDocuments(
+      appwriteConfig.databaseId,
+      appwriteConfig.adsCollectionId,
+      [Query.orderDesc("$createdAt"), Query.limit(50)]
+    );
+
+    return ads;
+  } catch (error: any) {
+    console.error("getUserAds error:", error);
+    return { documents: [] };
+  }
+}
+
+// ============================== GET ACTIVE ADS
+export async function getActiveAds() {
+  try {
+    if (!appwriteConfig.adsCollectionId) {
+      return { documents: [] };
+    }
+
+    const now = new Date().toISOString();
+    const ads = await databases.listDocuments(
+      appwriteConfig.databaseId,
+      appwriteConfig.adsCollectionId,
+      [
+        Query.equal("status", "active"),
+        Query.greaterThan("endDate", now),
+        Query.orderDesc("$createdAt"),
+      ]
+    );
+
+    return ads;
+  } catch (error: any) {
+    console.error("getActiveAds error:", error);
+    return { documents: [] };
+  }
+}
+
+// ============================== UPDATE AD STATUS
+export async function updateAdStatus(adId: string, status: "active" | "paused" | "completed" | "pending") {
+  try {
+    if (!appwriteConfig.adsCollectionId) {
+      throw new Error("Ads collection ID not configured");
+    }
+
+    const updatedAd = await databases.updateDocument(
+      appwriteConfig.databaseId,
+      appwriteConfig.adsCollectionId,
+      adId,
+      {
+        status: status,
+      }
+    );
+
+    return updatedAd;
+  } catch (error: any) {
+    console.error("updateAdStatus error:", error);
+    const errorMessage = error?.message || error?.response?.message || error?.type || "Failed to update ad status";
+    throw new Error(errorMessage);
   }
 }

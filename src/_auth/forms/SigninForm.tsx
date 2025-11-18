@@ -30,24 +30,38 @@ const SigninForm = () => {
   });
 
   const handleSignin = async (user: z.infer<typeof SigninValidation>) => {
-    const session = await signInAccount(user);
+    try {
+      const session = await signInAccount(user);
 
-    if (!session) {
-      toast({ title: "Login failed. Please try again." });
-      
-      return;
-    }
+      if (!session) {
+        toast({ 
+          title: "Login failed", 
+          description: "Invalid email or password.",
+          variant: "destructive"
+        });
+        return;
+      }
 
-    const isLoggedIn = await checkAuthUser();
+      const isLoggedIn = await checkAuthUser();
 
-    if (isLoggedIn) {
-      form.reset();
-
-      navigate("/");
-    } else {
-      toast({ title: "Login failed. Please try again.", });
-      
-      return;
+      if (isLoggedIn) {
+        form.reset();
+        navigate("/");
+      } else {
+        toast({ 
+          title: "Login failed", 
+          description: "Could not retrieve user data. Please try again.",
+          variant: "destructive"
+        });
+      }
+    } catch (error: any) {
+      console.error("Signin error:", error);
+      const errorMessage = error?.message || "Invalid email or password.";
+      toast({ 
+        title: "Login failed", 
+        description: errorMessage,
+        variant: "destructive"
+      });
     }
   };
 

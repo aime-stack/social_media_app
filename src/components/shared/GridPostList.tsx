@@ -23,9 +23,17 @@ const GridPostList = ({
         <li key={post.$id} className="relative min-w-80 h-80">
           <Link to={`/posts/${post.$id}`} className="grid-post_link">
             <img
-              src={post.imageUrl}
+              src={post.imageUrl || "/assets/icons/profile-placeholder.svg"}
               alt="post"
               className="h-full w-full object-cover"
+              onError={(e) => {
+                // Fallback to placeholder if image fails to load
+                const target = e.target as HTMLImageElement;
+                if (target.src !== "/assets/icons/profile-placeholder.svg") {
+                  target.src = "/assets/icons/profile-placeholder.svg";
+                  console.warn("Grid post image failed to load:", post.imageUrl);
+                }
+              }}
             />
           </Link>
 

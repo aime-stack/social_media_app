@@ -10,6 +10,16 @@ import {
   PostDetails,
   UpdateProfile,
   AllUsers,
+  Messages,
+  VIPChat,
+  FriendRequests,
+  Notifications,
+  Reels,
+  Groups,
+  Upgrade,
+  Boosted,
+  Events,
+  VideoCall,
 } from "@/_root/pages";
 import AuthLayout from "./_auth/AuthLayout";
 import RootLayout from "./_root/RootLayout";
@@ -40,6 +50,16 @@ const App = () => {
           <Route path="/posts/:id" element={<PostDetails />} />
           <Route path="/profile/:id/*" element={<Profile />} />
           <Route path="/update-profile/:id" element={<UpdateProfile />} />
+          <Route path="/messages" element={<Messages />} />
+          <Route path="/vip-chat" element={<VIPChat />} />
+          <Route path="/notifications" element={<Notifications />} />
+          <Route path="/friend-requests" element={<FriendRequests />} />
+          <Route path="/reels" element={<Reels />} />
+          <Route path="/groups" element={<Groups />} />
+          <Route path="/upgrade" element={<Upgrade />} />
+          <Route path="/boosted" element={<Boosted />} />
+          <Route path="/events" element={<Events />} />
+          <Route path="/video-call" element={<VideoCall />} />
         </Route>
       </Routes>
 

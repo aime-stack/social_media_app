@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import Loader from "@/components/shared/Loader";
 import { useToast } from "@/components/ui/use-toast";
 
-import { useCreateUserAccount, useSignInAccount } from "@/lib/react-query/queries";
+import { useCreateUserAccount } from "@/lib/react-query/queries";
 import { SignupValidation } from "@/lib/validation";
 import { useUserContext } from "@/context/AuthContext";
 
@@ -30,45 +30,44 @@ const SignupForm = () => {
 
   // Queries
   const { mutateAsync: createUserAccount, isLoading: isCreatingAccount } = useCreateUserAccount();
-  const { mutateAsync: signInAccount, isLoading: isSigningInUser } = useSignInAccount();
 
   // Handler
   const handleSignup = async (user: z.infer<typeof SignupValidation>) => {
     try {
+      // createUserAccount() already creates a session, so we don't need to call signInAccount() again
       const newUser = await createUserAccount(user);
 
       if (!newUser) {
-        toast({ title: "Sign up failed. Please try again.", });
-        
+        toast({ 
+          title: "Sign up failed", 
+          description: "Please try again.",
+          variant: "destructive"
+        });
         return;
       }
 
-      const session = await signInAccount({
-        email: user.email,
-        password: user.password,
-      });
-
-      if (!session) {
-        toast({ title: "Something went wrong. Please login your new account", });
-        
-        navigate("/sign-in");
-        
-        return;
-      }
-
+      // Session is already created in createUserAccount(), so just check if user is logged in
       const isLoggedIn = await checkAuthUser();
 
       if (isLoggedIn) {
         form.reset();
-
         navigate("/");
       } else {
-        toast({ title: "Login failed. Please try again.", });
-        
-        return;
+        toast({ 
+          title: "Account created but login failed", 
+          description: "Please try logging in manually.",
+          variant: "destructive"
+        });
+        navigate("/sign-in");
       }
-    } catch (error) {
-      console.log({ error });
+    } catch (error: any) {
+      console.error("Signup error:", error);
+      const errorMessage = error?.message || "Something went wrong. Please try again.";
+      toast({ 
+        title: "Sign up failed", 
+        description: errorMessage,
+        variant: "destructive"
+      });
     }
   };
 
@@ -144,7 +143,7 @@ const SignupForm = () => {
           />
 
           <Button type="submit" className="shad-button_primary">
-            {isCreatingAccount || isSigningInUser || isUserLoading ? (
+            {isCreatingAccount || isUserLoading ? (
               <div className="flex-center gap-2">
                 <Loader /> Loading...
               </div>

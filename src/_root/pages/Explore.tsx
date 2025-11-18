@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useInView } from "react-intersection-observer";
+import { useSearchParams } from "react-router-dom";
 
 import { Input } from "@/components/ui";
 import useDebounce from "@/hooks/useDebounce";
@@ -26,10 +27,21 @@ const SearchResults = ({ isSearchFetching, searchedPosts }: SearchResultProps) =
 const Explore = () => {
   const { ref, inView } = useInView();
   const { data: posts, fetchNextPage, hasNextPage } = useGetPosts();
-
-  const [searchValue, setSearchValue] = useState("");
+  const [searchParams] = useSearchParams();
+  
+  // Get search value from URL query params or state
+  const initialSearch = searchParams.get("search") || "";
+  const [searchValue, setSearchValue] = useState(initialSearch);
   const debouncedSearch = useDebounce(searchValue, 500);
   const { data: searchedPosts, isFetching: isSearchFetching } = useSearchPosts(debouncedSearch);
+
+  // Update search value if URL param changes
+  useEffect(() => {
+    const urlSearch = searchParams.get("search");
+    if (urlSearch && urlSearch !== searchValue) {
+      setSearchValue(urlSearch);
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     if (inView && !searchValue) {

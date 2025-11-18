@@ -17,7 +17,12 @@ type PostStatsProps = {
 
 const PostStats = ({ post, userId }: PostStatsProps) => {
   const location = useLocation();
-  const likesList = post.likes.map((user: Models.Document) => user.$id);
+  // Handle likes array - it can be undefined, an array of strings, or an array of documents
+  const likesList = Array.isArray(post.likes)
+    ? post.likes.map((like: string | Models.Document) => 
+        typeof like === 'string' ? like : like.$id
+      )
+    : [];
 
   const [likes, setLikes] = useState<string[]>(likesList);
   const [isSaved, setIsSaved] = useState(false);

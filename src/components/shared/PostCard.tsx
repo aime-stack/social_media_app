@@ -60,23 +60,42 @@ const PostCard = ({ post }: PostCardProps) => {
       <Link to={`/posts/${post.$id}`}>
         <div className="small-medium lg:base-medium py-5">
           <p>{post.caption}</p>
-          <ul className="flex gap-1 mt-2">
-            {post.tags.map((tag: string, index: string) => (
-              <li key={`${tag}${index}`} className="text-light-3 small-regular">
-                #{tag}
-              </li>
-            ))}
-          </ul>
+          {post.tags && post.tags.length > 0 && (
+            <ul className="flex gap-1 mt-2">
+              {post.tags.map((tag: string, index: string) => (
+                <li key={`${tag}${index}`} className="text-light-3 small-regular">
+                  #{tag}
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
 
         <img
           src={post.imageUrl || "/assets/icons/profile-placeholder.svg"}
           alt="post image"
           className="post-card_img"
+          onError={(e) => {
+            // Fallback to placeholder if image fails to load
+            const target = e.target as HTMLImageElement;
+            if (target.src !== "/assets/icons/profile-placeholder.svg") {
+              target.src = "/assets/icons/profile-placeholder.svg";
+              console.warn("Post image failed to load:", post.imageUrl);
+            }
+          }}
         />
       </Link>
 
-      <PostStats post={post} userId={user.id} />
+      <div className="flex flex-col gap-2">
+        <PostStats post={post} userId={user.id} />
+        <p className="tiny-medium text-light-4">
+          {typeof post.commentCount === "number"
+            ? `${post.commentCount} comment${
+                post.commentCount === 1 ? "" : "s"
+              }`
+            : "0 comments"}
+        </p>
+      </div>
     </div>
   );
 };

@@ -1,7 +1,7 @@
 import { useParams, Link, useNavigate } from "react-router-dom";
 
 import { Button } from "@/components/ui";
-import { Loader } from "@/components/shared";
+import { Loader, Comments } from "@/components/shared";
 import { GridPostList, PostStats } from "@/components/shared";
 
 import {
@@ -54,9 +54,17 @@ const PostDetails = () => {
       ) : (
         <div className="post_details-card">
           <img
-            src={post?.imageUrl}
-            alt="creator"
+            src={post?.imageUrl || "/assets/icons/profile-placeholder.svg"}
+            alt="post"
             className="post_details-img"
+            onError={(e) => {
+              // Fallback to placeholder if image fails to load
+              const target = e.target as HTMLImageElement;
+              if (target.src !== "/assets/icons/profile-placeholder.svg") {
+                target.src = "/assets/icons/profile-placeholder.svg";
+                console.warn("Post details image failed to load:", post?.imageUrl);
+              }
+            }}
           />
 
           <div className="post_details-info">
@@ -134,6 +142,8 @@ const PostDetails = () => {
             <div className="w-full">
               <PostStats post={post} userId={user.id} />
             </div>
+
+            <Comments postId={post.$id} />
           </div>
         </div>
       )}
